@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام الشكاوى - شركة جلب الصناعية</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Tahoma', 'Arial', sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* شاشة تسجيل الدخول */
+        .login-screen {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 500px;
+            margin: 50px auto;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+        }
+
+        /* منطقة رفع الشعار */
+        .logo-upload-area {
+            text-align: center;
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        .company-logo-img {
+            width: 100px;
+            height: 100px;
+            object-fit: contain;
+            border-radius: 15px;
+            background: #f8f9fa;
+            padding: 5px;
+            cursor: default;
+        }
+
+        /* إخفاء زر الرفع والمدخلات */
+        .upload-logo-btn, #logoFileInput {
+            display: none !important;
+        }
+
+        .login-screen input, .login-screen select {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+
+        .login-screen button {
+            width: 100%;
+            padding: 12px;
+            background: #1e3c72;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: 0.3s;
+        }
+
+        .login-screen button:hover {
+            background: #2a5298;
+            transform: translateY(-2px);
+        }
+
+        /* اللوحة الرئيسية */
+        .dashboard {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            display: none;
+        }
+
+        /* رأس اللوحة */
+        .dashboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #eee;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .user-info {
+            background: #1e3c72;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 10px;
+        }
+
+        .logout-btn {
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .logout-btn:hover {
+            background: #c82333;
+            transform: translateY(-2px);
+        }
+
+        /* نموذج إضافة موظف (للمشرف فقط) */
+        .add-employee-form {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .form-row input, .form-row select {
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+
+        /* جدول الشكاوى */
+        .complaints-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            overflow-x: auto;
+            display: block;
+        }
+
+        .complaints-table th, .complaints-table td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: right;
+        }
+
+        .complaints-table th {
+            background: #1e3c72;
+            color: white;
+        }
+
+        .complaints-table tr:nth-child(even) {
+            background: #f9f9f9;
+        }
+
+        .complaints-table tr:hover {
+            background: #f1f1f1;
+        }
+
+        .status {
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+
+        .status-pending {
+            background: #ffc107;
+            color: #333;
+        }
+
+        .status-resolved {
+            background: #28a745;
+            color: white;
+        }
+
+        .resolve-btn {
+            background: #28a745;
+            color: white;
+            border: none;
+            padding: 5px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .resolve-btn:hover {
+            background: #218838;
+        }
+
+        .delete-btn {
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 5px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-right: 5px;
+            transition: 0.3s;
+        }
+
+        .delete-btn:hover {
+            background: #c82333;
+        }
+
+        .alert {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .alert-info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+
+        h3 {
+            margin: 20px 0 10px 0;
+            color: #333;
+        }
+
+        .employees-list {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+
+        .employee-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            border-bottom: 1px solid #ddd;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .employee-item:last-child {
+            border-bottom: none;
+        }
+
+        .delete-employee-btn {
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            resize: vertical;
+            min-height: 100px;
+            font-family: inherit;
+        }
+
+        button {
+            cursor: pointer;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        .company-logo-img {
+            animation: pulse 2s infinite;
+        }
+
+        .company-logo-img:hover {
+            animation: none;
+        }
+
+        @media (max-width: 768px) {
+            .complaints-table {
+                font-size: 12px;
+            }
+            
+            .complaints-table th, .complaints-table td {
+                padding: 8px;
+            }
+            
+            .dashboard-header {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .login-screen {
+                margin: 20px;
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- شاشة تسجيل الدخول -->
+        <div id="loginScreen" class="login-screen">
+            <!-- الشعار واسم الشركة (بدون زر تغيير) -->
+            <div style="text-align: center; margin-bottom: 30px;">
+                <!-- منطقة عرض الشعار فقط -->
+                <div class="logo-upload-area">
+                    <img id="companyLogo" class="company-logo-img" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%231e3c72' rx='15'/%3E%3Ctext x='50' y='65' font-size='45' text-anchor='middle' fill='white'%3E🏭%3C/text%3E%3C/svg%3E" alt="شعار الشركة">
+                </div>
+                
+                <!-- اسم الشركة -->
+                <h1 style="color: #1e3c72; font-size: 24px; margin-bottom: 5px;">شركة جلب الصناعية</h1>
+                
+                <!-- اسم النظام -->
+                <p style="color: #2a5298; font-size: 16px; font-weight: bold; margin-bottom: 5px;">نظام إدارة الشكاوى والاقتراحات</p>
+                
+                <!-- الشعار النصي الإضافي -->
+                <p style="color: #999; font-size: 11px;">Jalab Industrial Company Complaints Management System</p>
+                
+                <div style="height: 3px; width: 50px; background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%); margin: 10px auto;"></div>
+            </div>
+            
+            <div id="loginAlert"></div>
+            <input type="text" id="loginUsername" placeholder="اسم المستخدم" autocomplete="off">
+            <input type="password" id="loginPassword" placeholder="كلمة المرور" autocomplete="off">
+            <button onclick="login()">🚪 دخول إلى النظام</button>
+            
+            <div style="text-align: center; margin-top: 20px; font-size: 14px; color: #666;">
+                <strong>📋 حسابات تجريبية:</strong><br>
+               
+            </div>
+        </div>
+
+        <!-- اللوحة الرئيسية -->
+        <div id="dashboard" class="dashboard">
+            <div class="dashboard-header">
+                <div class="user-info" id="userInfo"></div>
+                <button class="logout-btn" onclick="logout()">🚪 تسجيل خروج</button>
+            </div>
+            <div id="dashboardAlert"></div>
+            <div id="dashboardContent"></div>
+        </div>
+    </div>
+
+    <!-- لوحة تحكم سرية لتغيير الشعار (تظهر فقط لمدير النظام) -->
+    <div id="adminLogoPanel" style="display: none; position: fixed; bottom: 20px; left: 20px; background: white; padding: 15px; border-radius: 10px; box-shadow: 0 5px 15px rgba(0,0,0,0.2); z-index: 1000;">
+        <h4 style="margin-bottom: 10px; color: #333;">🖼️ تغيير شعار الشركة</h4>
+        <input type="file" id="adminLogoInput" accept="image/*" style="margin-bottom: 10px;">
+        <button onclick="changeCompanyLogo()" style="background: #1e3c72; color: white; border: none; padding: 8px 15px; border-radius: 5px; cursor: pointer;">تحديث الشعار</button>
+        <button onclick="document.getElementById('adminLogoPanel').style.display='none'" style="background: #dc3545; color: white; border: none; padding: 8px 15px; border-radius: 5px; cursor: pointer; margin-right: 5px;">إغلاق</button>
+    </div>
+
+    <script>
+        // ===================== إدارة الشعار =====================
+        
+        // تحميل الشعار المحفوظ عند بدء التشغيل
+        function loadCompanyLogo() {
+            const savedLogo = localStorage.getItem('companyLogo');
+            if (savedLogo) {
+                document.getElementById('companyLogo').src = savedLogo;
+            }
+        }
+        
+        // تغيير الشعار (للمدير فقط)
+        function changeCompanyLogo() {
+            const input = document.getElementById('adminLogoInput');
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                
+                reader.onload = function(e) {
+                    const logoData = e.target.result;
+                    localStorage.setItem('companyLogo', logoData);
+                    document.getElementById('companyLogo').src = logoData;
+                    showLoginAlert('✅ تم تغيير شعار الشركة بنجاح', 'success');
+                    // إخفاء اللوحة بعد التغيير
+                    document.getElementById('adminLogoPanel').style.display = 'none';
+                    input.value = '';
+                };
+                
+                reader.readAsDataURL(input.files[0]);
+            } else {
+                alert('الرجاء اختيار صورة أولاً');
+            }
+        }
+        
+        // فتح لوحة تغيير الشعار (للمشرف فقط)
+        function openAdminLogoPanel() {
+            const currentUser = sessionStorage.getItem('currentUser');
+            if (currentUser) {
+                const user = JSON.parse(currentUser);
+                if (user.role === 'supervisor' && user.username === 'admin') {
+                    document.getElementById('adminLogoPanel').style.display = 'block';
+                } else {
+                    alert('❌ هذه الخاصية متاحة فقط للمدير العام');
+                }
+            } else {
+                alert('❌ الرجاء تسجيل الدخول أولاً');
+            }
+        }
+        
+        // ===================== تهيئة النظام =====================
+        function initSystem() {
+            // تهيئة المستخدمين إذا لم يوجد
+            if (!localStorage.getItem('users')) {
+                const defaultUsers = {
+                    // المشرفين
+                    'admin': {
+                        id: 'admin',
+                        username: 'admin',
+                        password: '123',
+                        name: 'المشرف العام',
+                        role: 'supervisor',
+                        supervisorId: 'supervisor_main'
+                    },
+                    // الموظفين
+                    'ahmed': {
+                        id: 'ahmed',
+                        username: 'ahmed',
+                        password: '123',
+                        name: 'أحمد محمد',
+                        role: 'employee',
+                        supervisorId: 'supervisor_main'
+                    },
+                    'sara': {
+                        id: 'sara',
+                        username: 'sara',
+                        password: '123',
+                        name: 'سارة علي',
+                        role: 'employee',
+                        supervisorId: 'supervisor_main'
+                    }
+                };
+                localStorage.setItem('users', JSON.stringify(defaultUsers));
+            }
+
+            // تهيئة الشكاوى
+            if (!localStorage.getItem('complaints')) {
+                localStorage.setItem('complaints', JSON.stringify([]));
+            }
+            
+            // تحميل الشعار المحفوظ
+            loadCompanyLogo();
+        }
+
+        // ===================== تسجيل الدخول =====================
+        function login() {
+            const username = document.getElementById('loginUsername').value.trim();
+            const password = document.getElementById('loginPassword').value.trim();
+
+            if (!username || !password) {
+                showLoginAlert('⚠️ الرجاء إدخال اسم المستخدم وكلمة المرور', 'error');
+                return;
+            }
+
+            const users = JSON.parse(localStorage.getItem('users'));
+            const user = users[username];
+
+            if (user && user.password === password) {
+                // حفظ جلسة المستخدم
+                sessionStorage.setItem('currentUser', JSON.stringify({
+                    username: user.username,
+                    name: user.name,
+                    role: user.role,
+                    supervisorId: user.supervisorId
+                }));
+                showDashboard();
+            } else {
+                showLoginAlert('❌ اسم المستخدم أو كلمة المرور غير صحيحة', 'error');
+            }
+        }
+
+        // ===================== عرض لوحة التحكم =====================
+        function showDashboard() {
+            const currentUser = JSON.parse(sessionStorage.getItem('currentUser'));
+            if (!currentUser) return;
+
+            document.getElementById('loginScreen').style.display = 'none';
+            document.getElementById('dashboard').style.display = 'block';
+            
+            // إضافة زر لتغيير الشعار للمدير فقط
+            const userInfoDiv = document.getElementById('userInfo');
+            if (currentUser.role === 'supervisor' && currentUser.username === 'admin') {
+                userInfoDiv.innerHTML = `👋 مرحباً ${currentUser.name} | 👨‍💼 مدير النظام 
+                    <button onclick="openAdminLogoPanel()" style="background: #ffc107; color: #333; border: none; padding: 5px 10px; border-radius: 5px; margin-right: 10px; cursor: pointer;">🖼️ تغيير الشعار</button>`;
+            } else {
+                userInfoDiv.innerHTML = `👋 مرحباً ${currentUser.name} | ${currentUser.role === 'supervisor' ? '👨‍💼 مشرف' : '👨‍💻 موظف'}`;
+            }
+
+            if (currentUser.role === 'supervisor') {
+                showSupervisorDashboard(currentUser);
+            } else {
+                showEmployeeDashboard(currentUser);
+            }
+        }
+
+        // ===================== لوحة المشرف =====================
+        function showSupervisorDashboard(user) {
+            const content = document.getElementById('dashboardContent');
+            
+            content.innerHTML = `
+                <!-- نموذج إضافة موظف جديد -->
+                <div class="add-employee-form">
+                    <h3>➕ إضافة موظف جديد</h3>
+                    <div class="form-row">
+                        <input type="text" id="newEmpUsername" placeholder="👤 اسم المستخدم (مثال: khaled)" autocomplete="off">
+                        <input type="text" id="newEmpName" placeholder="📝 الاسم الكامل" autocomplete="off">
+                        <input type="password" id="newEmpPassword" placeholder="🔒 كلمة المرور" autocomplete="off">
+                        <button onclick="addEmployee()">✅ إضافة موظف</button>
+                    </div>
+                </div>
+
+                <!-- قائمة الموظفين -->
+                <h3>📋 قائمة الموظفين التابعين لي</h3>
+                <div id="employeesList"></div>
+
+                <!-- شكاوى الموظفين -->
+                <h3 style="margin-top: 30px;">📝 شكاوى الموظفين</h3>
+                <div id="supervisorComplaints"></div>
+            `;
+
+            loadEmployeesList(user);
+            loadSupervisorComplaints(user);
+        }
+
+        // تحميل قائمة الموظفين
+        function loadEmployeesList(supervisor) {
+            const users = JSON.parse(localStorage.getItem('users'));
+            const employees = Object.values(users).filter(u => u.role === 'employee' && u.supervisorId === supervisor.supervisorId);
+            
+            const container = document.getElementById('employeesList');
+            
+            if (employees.length === 0) {
+                container.innerHTML = '<div class="alert alert-info">ℹ️ لا يوجد موظفين تابعين لك حالياً</div>';
+                return;
+            }
+
+            let html = '<div class="employees-list">';
+            employees.forEach(emp => {
+                html += `
+                    <div class="employee-item">
+                        <div>
+                            <strong>${emp.name}</strong><br>
+                            <small style="color: #666;">👤 اسم المستخدم: ${emp.username}</small>
+                        </div>
+                        <button class="delete-employee-btn" onclick="deleteEmployee('${emp.username}')">🗑️ حذف</button>
+                    </div>
+                `;
+            });
+            html += '</div>';
+            container.innerHTML = html;
+        }
+
+        // إضافة موظف جديد
+        function addEmployee() {
+            const username = document.getElementById('newEmpUsername').value.trim();
+            const name = document.getElementById('newEmpName').value.trim();
+            const password = document.getElementById('newEmpPassword').value.trim();
+
+            if (!username || !name || !password) {
+                showDashboardAlert('⚠️ الرجاء ملء جميع الحقول', 'error');
+                return;
+            }
+
+            const users = JSON.parse(localStorage.getItem('users'));
+            
+            if (users[username]) {
+                showDashboardAlert('❌ اسم المستخدم موجود مسبقاً', 'error');
+                return;
+            }
+
+            const currentUser = JSON.parse(sessionStorage.getItem('currentUser'));
+            
+            users[username] = {
+                id: username,
+                username: username,
+                password: password,
+                name: name,
+                role: 'employee',
+                supervisorId: currentUser.supervisorId
+            };
+
+            localStorage.setItem('users', JSON.stringify(users));
+            showDashboardAlert('✅ تم إضافة الموظف بنجاح', 'success');
+            
+            // إعادة تحميل القائمة
+            loadEmployeesList(currentUser);
+            document.getElementById('newEmpUsername').value = '';
+            document.getElementById('newEmpName').value = '';
+            document.getElementById('newEmpPassword').value = '';
+        }
+
+        // حذف موظف
+        function deleteEmployee(username) {
+            if (confirm('⚠️ هل أنت متأكد من حذف هذا الموظف؟ سيتم حذف جميع شكاواه أيضاً')) {
+                const users = JSON.parse(localStorage.getItem('users'));
+                delete users[username];
+                localStorage.setItem('users', JSON.stringify(users));
+                
+                // حذف شكاوى الموظف
+                const complaints = JSON.parse(localStorage.getItem('complaints'));
+                const updatedComplaints = complaints.filter(c => c.employeeUsername !== username);
+                localStorage.setItem('complaints', JSON.stringify(updatedComplaints));
+                
+                const currentUser = JSON.parse(sessionStorage.getItem('currentUser'));
+                loadEmployeesList(currentUser);
+                loadSupervisorComplaints(currentUser);
+                showDashboardAlert('✅ تم حذف الموظف', 'success');
+            }
+        }
+
+        // عرض شكاوى المشرف
+        function loadSupervisorComplaints(supervisor) {
+            const complaints = JSON.parse(localStorage.getItem('complaints'));
+            const users = JSON.parse(localStorage.getItem('users'));
+            
+            // جلب الموظفين التابعين للمشرف
+            const employees = Object.values(users).filter(u => u.role === 'employee' && u.supervisorId === supervisor.supervisorId);
+            const employeeUsernames = employees.map(e => e.username);
+            
+            const supervisorComplaints = complaints.filter(c => employeeUsernames.includes(c.employeeUsername));
+            
+            const container = document.getElementById('supervisorComplaints');
+            
+            if (supervisorComplaints.length === 0) {
+                container.innerHTML = '<div class="alert alert-info">ℹ️ لا توجد شكاوى من موظفيك</div>';
+                return;
+            }
+
+            let html = '<div style="overflow-x: auto;"><table class="complaints-table"><thead><tr>';
+            html += '<th>📅 التاريخ</th><th>👤 الموظف</th><th>📂 النوع</th><th>📌 العنوان</th><th>📝 التفاصيل</th><th>⚙️ الحالة</th><th>🛠️ إجراءات</th>';
+            html += '</tr></thead><tbody>';
+
+            supervisorComplaints.forEach(complaint => {
+                const statusText = complaint.status === 'pending' ? '⏳ قيد المراجعة' : '✅ تم الحل';
+                const statusClass = complaint.status === 'pending' ? 'status-pending' : 'status-resolved';
+                
+                html += `
+                    <tr>
+                        <td>${complaint.date}</td>
+                        <td>${complaint.employeeName}</td>
+                        <td>${complaint.type}</td>
+                        <td>${complaint.title}</td>
+                        <td>${complaint.details}</td>
+                        <td><span class="status ${statusClass}">${statusText}</span></td>
+                        <td>
+                            ${complaint.status === 'pending' ? `<button class="resolve-btn" onclick="resolveComplaint(${complaint.id})">✅ حل</button>` : ''}
+                            <button class="delete-btn" onclick="deleteComplaint(${complaint.id})">🗑️ حذف</button>
+                        </td>
+                    </tr>
+                `;
+            });
+
+            html += '</tbody></table></div>';
+            container.innerHTML = html;
+        }
+
+        // ===================== لوحة الموظف =====================
+        function showEmployeeDashboard(user) {
+            const content = document.getElementById('dashboardContent');
+            
+            content.innerHTML = `
+                <div class="add-employee-form">
+                    <h3>📝 تقديم شكوى جديدة</h3>
+                    <div class="form-row">
+                        <select id="complaintType">
+                            <option value="">اختر نوع الشكوى</option>
+                            <option value="عمل">🏭 مشكلة في العمل</option>
+                            <option value="زملاء">👥 مشكلة مع زملاء</option>
+                            <option value="معدات">🔧 مشكلة في المعدات</option>
+                            <option value="راتب">💰 مشكلة في الراتب</option>
+                            <option value="بيئة">🌿 بيئة العمل</option>
+                            <option value="أخرى">📌 أخرى</option>
+                        </select>
+                        <input type="text" id="complaintTitle" placeholder="عنوان الشكوى">
+                    </div>
+                    <textarea id="complaintDetails" placeholder="تفاصيل الشكوى..."></textarea>
+                    <button onclick="submitComplaint()" style="margin-top: 10px;">📤 إرسال الشكوى</button>
+                </div>
+
+                <h3>📋 شكواي السابقة</h3>
+                <div id="myComplaints"></div>
+            `;
+
+            loadMyComplaints(user);
+        }
+
+        // تقديم شكوى جديدة
+        function submitComplaint() {
+            const type = document.getElementById('complaintType').value;
+            const title = document.getElementById('complaintTitle').value.trim();
+            const details = document.getElementById('complaintDetails').value.trim();
+            const currentUser = JSON.parse(sessionStorage.getItem('currentUser'));
+
+            if (!type || !title || !details) {
+                showDashboardAlert('⚠️ الرجاء ملء جميع الحقول', 'error');
+                return;
+            }
+
+            const complaint = {
+                id: Date.now(),
+                employeeUsername: currentUser.username,
+                employeeName: currentUser.name,
+                type: type,
+                title: title,
+                details: details,
+                status: 'pending',
+                date: new Date().toLocaleString('ar-SA')
+            };
+
+            const complaints = JSON.parse(localStorage.getItem('complaints'));
+            complaints.push(complaint);
+            localStorage.setItem('complaints', JSON.stringify(complaints));
+
+            showDashboardAlert('✅ تم إرسال الشكوى بنجاح', 'success');
+            
+            document.getElementById('complaintType').value = '';
+            document.getElementById('complaintTitle').value = '';
+            document.getElementById('complaintDetails').value = '';
+            
+            loadMyComplaints(currentUser);
+        }
+
+        // عرض شكاوى الموظف
+        function loadMyComplaints(user) {
+            const complaints = JSON.parse(localStorage.getItem('complaints'));
+            const myComplaints = complaints.filter(c => c.employeeUsername === user.username);
+            
+            const container = document.getElementById('myComplaints');
+            
+            if (myComplaints.length === 0) {
+                container.innerHTML = '<div class="alert alert-info">ℹ️ لا توجد شكاوى مسجلة</div>';
+                return;
+            }
+
+            let html = '<div style="overflow-x: auto;"><table class="complaints-table"><thead><tr>';
+            html += '<th>📅 التاريخ</th><th>📂 النوع</th><th>📌 العنوان</th><th>📝 التفاصيل</th><th>⚙️ الحالة</th>';
+            html += '</table></thead><tbody>';
+
+            myComplaints.forEach(complaint => {
+                const statusText = complaint.status === 'pending' ? '⏳ قيد المراجعة' : '✅ تم الحل';
+                const statusClass = complaint.status === 'pending' ? 'status-pending' : 'status-resolved';
+                
+                html += `
+                    <tr>
+                        <td>${complaint.date}</td>
+                        <td>${complaint.type}</td>
+                        <td>${complaint.title}</td>
+                        <td>${complaint.details}</td>
+                        <td><span class="status ${statusClass}">${statusText}</span></td>
+                    </tr>
+                `;
+            });
+
+            html += '</tbody></table></div>';
+            container.innerHTML = html;
+        }
+
+        // ===================== إجراءات الشكاوى =====================
+        function resolveComplaint(complaintId) {
+            const complaints = JSON.parse(localStorage.getItem('complaints'));
+            const complaintIndex = complaints.findIndex(c => c.id === complaintId);
+            
+            if (complaintIndex !== -1) {
+                complaints[complaintIndex].status = 'resolved';
+                localStorage.setItem('complaints', JSON.stringify(complaints));
+                
+                const currentUser = JSON.parse(sessionStorage.getItem('currentUser'));
+                loadSupervisorComplaints(currentUser);
+                showDashboardAlert('✅ تم تحديث حالة الشكوى إلى "تم الحل"', 'success');
+            }
+        }
+
+        function deleteComplaint(complaintId) {
+            if (confirm('⚠️ هل أنت متأكد من حذف هذه الشكوى؟')) {
+                const complaints = JSON.parse(localStorage.getItem('complaints'));
+                const updatedComplaints = complaints.filter(c => c.id !== complaintId);
+                localStorage.setItem('complaints', JSON.stringify(updatedComplaints));
+                
+                const currentUser = JSON.parse(sessionStorage.getItem('currentUser'));
+                if (currentUser.role === 'supervisor') {
+                    loadSupervisorComplaints(currentUser);
+                } else {
+                    loadMyComplaints(currentUser);
+                }
+                showDashboardAlert('✅ تم حذف الشكوى', 'success');
+            }
+        }
+
+        // ===================== وظائف مساعدة =====================
+        function showLoginAlert(message, type) {
+            const alertDiv = document.getElementById('loginAlert');
+            const className = type === 'success' ? 'alert-success' : 'alert-error';
+            alertDiv.innerHTML = `<div class="alert ${className}">${message}</div>`;
+            setTimeout(() => {
+                alertDiv.innerHTML = '';
+            }, 3000);
+        }
+
+        function showDashboardAlert(message, type) {
+            const alertDiv = document.getElementById('dashboardAlert');
+            const className = type === 'success' ? 'alert-success' : 'alert-error';
+            alertDiv.innerHTML = `<div class="alert ${className}">${message}</div>`;
+            setTimeout(() => {
+                alertDiv.innerHTML = '';
+            }, 3000);
+        }
+
+        function logout() {
+            sessionStorage.removeItem('currentUser');
+            document.getElementById('loginScreen').style.display = 'block';
+            document.getElementById('dashboard').style.display = 'none';
+            document.getElementById('loginUsername').value = '';
+            document.getElementById('loginPassword').value = '';
+        }
+
+        // التحقق من الجلسة عند تحميل الصفحة
+        function checkSession() {
+            const currentUser = sessionStorage.getItem('currentUser');
+            if (currentUser) {
+                showDashboard();
+            }
+        }
+
+        // بدء التشغيل
+        initSystem();
+        checkSession();
+    </script>
+</body>
+</html>
